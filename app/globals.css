@@ -1,0 +1,386 @@
+@import "tailwindcss";
+@import "@fontsource/federo/400.css";
+@import "@fontsource/alegreya-sans/400.css";
+@import "@fontsource/alegreya-sans/500.css";
+@import "@fontsource/alegreya-sans/700.css";
+@import "@fontsource/alegreya-sans/800.css";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/barlow-semi-condensed/600.css";
+@import "@fontsource/barlow-semi-condensed/700.css";
+@import "@fontsource/barlow-semi-condensed/800.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@theme {
+  /* Federo para títulos, Alegreya Sans para lo demás; las otras quedan de respaldo */
+  --font-sans: "Alegreya Sans", "Archivo Variable", system-ui, sans-serif;
+  --font-lejos: "Federo", "Barlow Semi Condensed", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Papel recortado: esquinas rectas en toda la app (los círculos usan rounded-full) */
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  /* Paleta de agua; las otras tres están en [data-elemento] */
+  --color-fondo: #12263f;
+  --color-hondo: #0c1b2e;
+  --color-superficie: #1c3654;      /* panel */
+  --color-superficie-alta: #1c3654;
+  --color-seleccion: #2b557a;
+  --color-presionado: #0c1b2e;
+  --color-linea: #7f9ab3;           /* contorno de botones */
+  --color-borde: rgb(127 154 179 / 0.4); /* divisores */
+  --color-tinta: #f1eddf;           /* lino */
+  --color-tenue: #b4c6d6;           /* bruma */
+  --color-brasa: #a9dde8;           /* acento */
+  --color-brasa-suave: #a9dde8;
+  --color-lleno: #2b5f87;
+  --color-salida: #f09a72;
+  --color-salida-texto: #f7b595;
+  --color-velo: rgb(10 22 38 / 0.8);
+  /* Cada elemento cuando aparece junto a los otros (semana, programa) */
+  --color-agua: #a9dde8;
+  --color-tierra: #c9db98;
+  --color-fuego: #f9b08a;
+  --color-aire: #f6dd9c;
+  --color-descanso: #35bdae;
+  --color-listo: #7dd87d;
+  --color-alerta: #f0d48a;          /* aviso */
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-elemento='tierra'] {
+  --color-fondo: #1f2e24;
+  --color-hondo: #142019;
+  --color-superficie: #2f4535;
+  --color-superficie-alta: #2f4535;
+  --color-seleccion: #456349;
+  --color-presionado: #142019;
+  --color-brasa: #c9db98;
+  --color-brasa-suave: #c9db98;
+  --color-lleno: #56733f;
+}
+[data-elemento='fuego'] {
+  --color-fondo: #2a1424;
+  --color-hondo: #1b0c17;
+  --color-superficie: #47202f;
+  --color-superficie-alta: #47202f;
+  --color-seleccion: #6e3040;
+  --color-presionado: #1b0c17;
+  --color-brasa: #f9b08a;
+  --color-brasa-suave: #f9b08a;
+  --color-lleno: #a4452e;
+}
+[data-elemento='aire'] {
+  --color-fondo: #2e3152;
+  --color-hondo: #20233e;
+  --color-superficie: #434770;
+  --color-superficie-alta: #434770;
+  --color-seleccion: #585d8c;
+  --color-presionado: #20233e;
+  --color-brasa: #f6dd9c;
+  --color-brasa-suave: #f6dd9c;
+  --color-lleno: #6a6fa6;
+}
+
+/* Pop up: papel lino con borde rasgado arriba. Invierte los colores, así todo lo de adentro se adapta.
+   Va después de las paletas para ganarles cuando la hoja además cambia de elemento. */
+.popup {
+  --color-superficie: #f1eddf;
+  --color-superficie-alta: #e4decb;
+  --color-seleccion: #ddd7c5;
+  --color-presionado: #cfc8b3;
+  --color-borde: rgb(18 38 63 / 0.25);
+  --color-linea: #12263f;
+  --color-tinta: #12263f;
+  --color-hondo: #f1eddf;
+  --color-tenue: #40566e;
+  --color-brasa: var(--color-fondo);
+  --color-brasa-suave: var(--color-fondo);
+  --color-salida: #9a3412;
+  --color-salida-texto: #9a3412;
+  --color-listo: #25662b;
+  --color-fuego: #9a3412;
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  clip-path: polygon(0 14px, 5% 4px, 11% 13px, 18% 1px, 25% 12px, 32% 4px, 40% 15px, 47% 2px, 55% 13px, 62% 4px, 70% 14px, 77% 2px, 85% 12px, 92% 4px, 100% 13px, 100% 100%, 0 100%);
+}
+
+:root {
+  color-scheme: dark;
+  /* Alto de la barra de título integrada de macOS (semáforos). 0 en el navegador. */
+  --barra-titulo: 0px;
+}
+
+/* ---------- app de Mac (Tauri): se comporta como app nativa, no como página web ---------- */
+html.escritorio {
+  --barra-titulo: 28px;
+}
+html.escritorio body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.escritorio :is(input, textarea, [contenteditable='true']) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* En macOS los botones usan la flecha, no la manito de los links web */
+html.escritorio :is(a, button, [role='button'], label) {
+  cursor: default !important;
+}
+
+/* Escritorio con poco alto (laptops de 720–768 px): se compactan márgenes para que Empezar siempre se vea */
+@custom-variant bajo (@media (min-width: 64rem) and (max-height: 50rem));
+
+/* Foco de teclado visible en toda la app. En @layer base para que una utilidad pueda ajustarlo si hace falta. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-tinta);
+    outline-offset: 3px;
+  }
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  caret-color: var(--color-brasa);
+  scrollbar-color: var(--color-borde) transparent;
+}
+::selection {
+  background: var(--color-brasa);
+  color: #000;
+}
+
+/* Títulos: la voz de la app */
+.lejos {
+  font-family: var(--font-lejos);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+}
+.logotipo { font-family: var(--font-lejos); font-weight: 400; }
+
+/* Números del reloj: gruesos y de ancho fijo para que no bailen */
+.cifras {
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Sin movimiento del mouse el cursor desaparece (ver Runner) */
+body.sin-cursor, body.sin-cursor * {
+  cursor: none !important;
+}
+
+.safe-b {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.safe-t {
+  padding-top: calc(var(--barra-titulo) + max(0.75rem, env(safe-area-inset-top)));
+}
+
+kbd {
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--color-borde);
+  border-bottom-width: 2px;
+  color: var(--color-tenue);
+}
+
+@keyframes subir {
+  from { transform: translateY(12px) scale(0.98); opacity: 0; }
+}
+.animate-subir { animation: subir 0.22s var(--ease-salida); }
+
+@keyframes aparecer { from { opacity: 0; } }
+.animate-aparecer { animation: aparecer 0.2s ease; }
+
+/* Salida de los pop ups: la copia se va más rápido de lo que entró */
+@keyframes desvanecer { to { opacity: 0; } }
+@keyframes bajar { to { transform: translateY(8px) scale(0.98); } }
+.velo--saliendo { pointer-events: none; animation: desvanecer 0.15s ease forwards; }
+.velo--saliendo .popup { animation: bajar 0.15s var(--ease-salida) forwards; }
+
+/* Contenido nuevo (paso siguiente, cierre): sube un poco y aparece */
+@keyframes entrar { from { transform: translateY(10px); opacity: 0; } }
+.animate-entrar { animation: entrar 0.26s var(--ease-salida) backwards; }
+/* En cascada, para lo que se ve pocas veces: cada hijo llega 50 ms después */
+.en-cascada > * { animation: entrar 0.3s var(--ease-salida) backwards; }
+.en-cascada > :nth-child(2) { animation-delay: 50ms; }
+.en-cascada > :nth-child(3) { animation-delay: 100ms; }
+.en-cascada > :nth-child(4) { animation-delay: 150ms; }
+.en-cascada > :nth-child(n + 5) { animation-delay: 200ms; }
+
+/* Ola del elemento: al cambiar de paso la pantalla se tiñe y se apaga. Se nota a 3 m sin mover el texto. */
+@keyframes ola { from { opacity: 0.28; } to { opacity: 0; } }
+.animate-ola { animation: ola 0.7s var(--ease-salida) forwards; }
+
+/* Escena: un cuadrado que cubre el panel y se apoya abajo, para que los pies nunca se corten */
+.escena { container-type: size; background: var(--color-fondo); }
+.escena-lienzo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100cqw, 100cqh);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  isolation: isolate;
+}
+.escena img { animation: aparecer 0.35s ease; }
+.figura { position: absolute; left: 6%; top: 5.5%; width: 88%; height: 88%; }
+.figura-sombra {
+  position: absolute;
+  left: 30%;
+  top: 88%;
+  width: 40%;
+  height: 7%;
+  background: radial-gradient(closest-side, rgb(20 20 30 / 0.45), transparent);
+}
+.figura-aviso {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  transform: translate(-50%, -50%);
+  padding: 1rem 1.75rem;
+  text-align: center;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: var(--color-fondo);
+}
+
+@layer components {
+  /* Botones: principal, seguir (reanudar), secundario, contorno y salida */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.75rem;
+    padding: 0 1.5rem;
+    border: 2px solid transparent;
+    background: var(--color-superficie-alta);
+    color: var(--color-tinta);
+    font-size: 1.3125rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, scale 0.15s var(--ease-salida);
+  }
+  .btn:hover { background: var(--color-seleccion); }
+  .btn:active { background: var(--color-presionado); scale: 0.98; }
+  .btn:focus-visible { outline: 3px solid var(--color-brasa); outline-offset: 3px; }
+  .btn:disabled { background: #22384f; color: #a3b4c4; border-color: transparent; cursor: default; }
+
+  .btn--principal { background: var(--color-tinta); color: var(--color-hondo); }
+  .btn--principal:hover { background: color-mix(in srgb, var(--color-tinta), var(--color-hondo) 12%); }
+  .btn--principal:active { background: color-mix(in srgb, var(--color-tinta), var(--color-hondo) 24%); }
+  .popup .btn:focus-visible { outline-color: var(--color-tinta); }
+
+  .btn--seguir { background: var(--color-brasa); color: var(--color-fondo); }
+  .btn--seguir:hover { background: color-mix(in srgb, var(--color-brasa), white 35%); }
+  .btn--seguir:active { background: color-mix(in srgb, var(--color-brasa), black 18%); }
+
+  .btn--contorno { background: transparent; border-color: var(--color-linea); }
+  .btn--contorno:hover { background: var(--color-superficie-alta); border-color: var(--color-tinta); }
+
+  .btn--salida { background: transparent; color: var(--color-salida-texto); border-color: var(--color-salida); }
+  .btn--salida:hover { background: var(--color-salida); color: var(--color-hondo); }
+  .btn--salida:active { background: color-mix(in srgb, var(--color-salida), black 12%); color: var(--color-hondo); }
+
+  .btn--fantasma { background: transparent; color: var(--color-tenue); }
+
+  .btn--grande { min-height: 5.5rem; font-size: 2rem; font-weight: 800; }
+  .btn--chico { min-height: 3rem; padding: 0 0.875rem; font-size: 1.125rem; }
+
+  /* Solo para Empezar. El recorte tapa el contorno: el foco cambia el relleno. */
+  .btn--empezar {
+    width: 100%;
+    min-height: 5.25rem;
+    gap: 1rem;
+    font-size: 2rem;
+    font-weight: 800;
+    background: var(--color-tinta);
+    color: var(--color-fondo);
+    clip-path: polygon(0 0, 100% 0, 98% 28%, 100% 46%, 97.6% 70%, 99.4% 100%, 0.8% 100%, 2.2% 74%, 0 52%, 1.8% 26%);
+  }
+  .btn--empezar:hover { background: #fff; }
+  .btn--empezar > svg { transition: translate 0.2s var(--ease-salida); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--empezar:hover > svg { translate: 4px 0; }
+  }
+  .btn--empezar:focus-visible { background: var(--color-brasa); outline: 0; }
+
+  /* Aviso breve, abajo al centro: durante el ejercicio reemplaza al pop up */
+  .aviso {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    max-width: calc(100% - 3rem);
+    min-height: 4rem;
+    padding: 0.5rem 1.25rem;
+    translate: -50% 0;
+    text-align: center;
+    font-size: 1.3125rem;
+    font-weight: 500;
+    background: var(--color-seleccion);
+    color: var(--color-tinta);
+  }
+  .aviso--cambio { background: var(--color-alerta); color: #12263f; font-weight: 700; }
+}
+
+/* Monitor grande: el temporizador entero crece para leerse a 2 o 3 m */
+@media (min-width: 110rem) and (min-height: 58rem) {
+  html:has(.entrenando) { font-size: 118.75%; }
+}
+
+/* La superficie del reloj corre de lado mientras el tiempo avanza */
+@keyframes corriente { to { transform: translateX(-400px); } }
+.reloj-corriente { animation: corriente 9s linear infinite; }
+
+/* Latido de los últimos 3 segundos */
+@keyframes latido { from { transform: scale(1.08); } }
+.animate-latido { animation: latido 0.25s var(--ease-salida); }
+
+/* Cierre del entrenamiento: los cuatro arcos se encienden uno tras otro */
+@keyframes arco { from { transform: scale(0.9); opacity: 0; } }
+.animate-arco { transform-origin: center; animation: arco 0.4s var(--ease-salida) backwards; }
+
+/* Menos movimiento: se van los desplazamientos y escalas, quedan los fundidos */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .animate-ola { animation: ola 0.7s ease forwards !important; }
+  .animate-aparecer, .animate-subir, .animate-arco, .animate-entrar, .en-cascada > *, .escena img { animation: aparecer 0.2s ease backwards !important; }
+  .velo--saliendo { animation: desvanecer 0.15s ease forwards !important; }
+}
+
+/* Llama animada (estilo racha): parpadeo suave, sin degradados. */
+@keyframes llama-baila {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  25% { transform: scale(1.08, 1.14) rotate(2deg); }
+  50% { transform: scale(0.96, 1.06) rotate(-2deg); }
+  75% { transform: scale(1.06, 1.1) rotate(3deg); }
+}
+@keyframes llama-nucleo {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.8, 0.9); opacity: 0.85; }
+}
+.llama { transform-origin: 50% 90%; animation: llama-baila 1.1s ease-in-out infinite; }
+.llama-nucleo { transform-origin: 50% 95%; animation: llama-nucleo 0.7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .llama, .llama-nucleo { animation: none; }
+}
