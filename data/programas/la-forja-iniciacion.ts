@@ -10,7 +10,7 @@ const semana1: Sesion[] = [
     id: 'i1-a',
     semana: 1,
     letra: 'A',
-    nombre: 'Voluntad de Hierro',
+    nombre: 'Polo Sur',
     resumen: 'EMOM de 21 minutos · 7 vueltas de un ciclo de 3 minutos',
     bloques: [
       {
@@ -30,7 +30,7 @@ const semana1: Sesion[] = [
     id: 'i1-b',
     semana: 1,
     letra: 'B',
-    nombre: 'La Última Conquista',
+    nombre: 'Reino Tierra',
     resumen: 'EMOM de 18 minutos + bonus de hipertrofia',
     bloques: [
       {
@@ -76,6 +76,7 @@ const semana1: Sesion[] = [
     id: 'i1-c',
     semana: 1,
     letra: 'C',
+    nombre: 'Nación del Fuego',
     resumen: 'Tres circuitos de 3 rondas cada uno',
     bloques: [
       {
@@ -117,6 +118,7 @@ const semana1: Sesion[] = [
     id: 'i1-d',
     semana: 1,
     letra: 'D',
+    nombre: 'Templo Aire del Sur',
     resumen: 'EMOM de 21 minutos · ciclo de 3 con trabajo por tiempo',
     bloques: [
       {
@@ -142,7 +144,7 @@ const semana2: Sesion[] = [
     id: 'i2-a',
     semana: 2,
     letra: 'A',
-    nombre: 'El Demonio Carmesí',
+    nombre: 'Látigo de agua',
     resumen: 'Tabata de 4 minutos + bloque de 4 rondas',
     bloques: [
       {
@@ -181,7 +183,7 @@ const semana2: Sesion[] = [
     id: 'i2-b',
     semana: 2,
     letra: 'B',
-    nombre: 'Danza de la Katana',
+    nombre: 'La Bandida Ciega',
     resumen: 'EMOM de 18 minutos + bonus de tren inferior',
     bloques: [
       {
@@ -222,6 +224,7 @@ const semana2: Sesion[] = [
     id: 'i2-c',
     semana: 2,
     letra: 'C',
+    nombre: 'Agni Kai',
     resumen: 'EMOM de 20 minutos · 30 s de trabajo y 30 s de descanso',
     bloques: [
       {
@@ -243,6 +246,7 @@ const semana2: Sesion[] = [
     id: 'i2-d',
     semana: 2,
     letra: 'D',
+    nombre: 'La patineta de aire',
     resumen: 'Circuito descendente de 6 rondas',
     bloques: [
       {
@@ -316,7 +320,7 @@ const semana3: Sesion[] = [
     id: 'i3-a',
     semana: 3,
     letra: 'A',
-    nombre: 'La Defensa Silenciosa',
+    nombre: 'Pantano brumoso',
     resumen: 'Dos supersets de 6 rondas cada uno',
     bloques: [
       {
@@ -347,7 +351,7 @@ const semana3: Sesion[] = [
     id: 'i3-b',
     semana: 3,
     letra: 'B',
-    nombre: 'Turno de Medianoche',
+    nombre: 'Los muros de Ba Sing Se',
     resumen: 'EMOM de 18 minutos + hipertrofia de brazos',
     bloques: [
       {
@@ -389,6 +393,7 @@ const semana3: Sesion[] = [
     id: 'i3-c',
     semana: 3,
     letra: 'C',
+    nombre: 'El Espíritu Azul',
     resumen: 'EMOM de 20 minutos · 30 s de trabajo y 30 s de descanso',
     bloques: [
       {
@@ -410,7 +415,7 @@ const semana3: Sesion[] = [
     id: 'i3-d',
     semana: 3,
     letra: 'D',
-    nombre: 'Complex Armor Build',
+    nombre: 'El vuelo de Appa',
     resumen: 'Entre 8 y 10 rondas de complex + flexiones',
     bloques: [
       {
@@ -445,7 +450,7 @@ const semana4: Sesion[] = [
     semana: 4,
     letra: 'A',
     edicion: 157,
-    nombre: 'Ganryū-jima',
+    nombre: 'Maestra Katara',
     resumen: 'Cuerpo completo · circuito por tiempo de 30 minutos (Circuito 1, principiante)',
     bloques: [
       {
@@ -469,7 +474,7 @@ const semana4: Sesion[] = [
     semana: 4,
     letra: 'B',
     edicion: 157,
-    nombre: 'Duelo mortal',
+    nombre: 'Guerreras Kyoshi',
     resumen: 'Cuerpo completo + hipertrofia de tren inferior · EMOM de 18 minutos',
     bloques: [
       {
@@ -515,7 +520,7 @@ const semana4: Sesion[] = [
     semana: 4,
     letra: 'C',
     edicion: 157,
-    nombre: 'La Forja',
+    nombre: 'El Dragón del Oeste',
     resumen: 'Acondicionamiento · EMOM de 24 minutos en 2 bloques',
     bloques: [
       {
@@ -549,7 +554,7 @@ const semana4: Sesion[] = [
     semana: 4,
     letra: 'D',
     edicion: 157,
-    nombre: 'El hierro te espera',
+    nombre: 'El monje Gyatso',
     resumen: 'Cuerpo completo · 2 circuitos (3 y 5 rondas)',
     bloques: [
       {
@@ -583,7 +588,7 @@ const semana5: Sesion[] = [
     semana: 5,
     letra: 'A',
     edicion: 158,
-    nombre: 'Tyrfing',
+    nombre: 'El oasis de los espíritus',
     resumen: 'Cuerpo completo · circuito por tiempo de 30 minutos (Circuito 1, principiante)',
     bloques: [
       {
@@ -611,7 +616,7 @@ const semana5: Sesion[] = [
     semana: 5,
     letra: 'B',
     edicion: 158,
-    nombre: 'Túmulo de Angantyr',
+    nombre: 'La ciudad de Omashu',
     resumen: 'Cuerpo completo + hipertrofia superior · EMOM de 18 minutos',
     bloques: [
       {
@@ -641,7 +646,7 @@ const semana5: Sesion[] = [
     semana: 5,
     letra: 'C',
     edicion: 158,
-    nombre: 'La Forja',
+    nombre: 'Los guerreros del Sol',
     resumen: 'Acondicionamiento · EMOM de 24 minutos, ciclo de 3 minutos',
     bloques: [
       {
@@ -668,7 +673,7 @@ const semana5: Sesion[] = [
     semana: 5,
     letra: 'D',
     edicion: 158,
-    nombre: 'Legión de Hierro',
+    nombre: 'Isla Templo Aire',
     resumen: 'Cuerpo completo · escalera de 6 rondas',
     bloques: [
       {
@@ -706,7 +711,7 @@ const semana6: Sesion[] = [
     semana: 6,
     letra: 'A',
     edicion: 168,
-    nombre: 'Sybaris',
+    nombre: 'Brazos de pulpo',
     resumen: 'Tren inferior · 2 súper sets de 6 rondas',
     bloques: [
       {
@@ -736,7 +741,7 @@ const semana6: Sesion[] = [
     semana: 6,
     letra: 'B',
     edicion: 168,
-    nombre: 'Seis coronas',
+    nombre: 'La cueva de los tejones topo',
     resumen: 'Cuerpo completo + hipertrofia de hombros · EMOM de 20 minutos',
     bloques: [
       {
@@ -784,7 +789,7 @@ const semana6: Sesion[] = [
     semana: 6,
     letra: 'C',
     edicion: 168,
-    nombre: 'Paso firme',
+    nombre: 'El aliento del dragón',
     resumen: 'Cuerpo completo · EMOM de 20 minutos, 10 movimientos, 30 s de trabajo y 30 s de descanso',
     bloques: [
       {
@@ -814,7 +819,7 @@ const semana6: Sesion[] = [
     semana: 6,
     letra: 'D',
     edicion: 168,
-    nombre: 'Escalera de Crotona',
+    nombre: 'Avatar Yangchen',
     resumen: 'Cuerpo completo · escalera descendente de 6 rondas',
     bloques: [
       {
@@ -846,7 +851,7 @@ const semana7: Sesion[] = [
     semana: 7,
     letra: 'A',
     edicion: 173,
-    nombre: 'La muralla de madera',
+    nombre: 'Polo Norte',
     resumen: 'Cuerpo completo · escalera descendente de 6 rondas',
     bloques: [
       {
@@ -869,7 +874,7 @@ const semana7: Sesion[] = [
     semana: 7,
     letra: 'B',
     edicion: 173,
-    nombre: 'Rýmnik',
+    nombre: 'Metal control',
     resumen: 'EMOM de 18 minutos + desafío Bring Sally Up',
     bloques: [
       {
@@ -914,7 +919,7 @@ const semana7: Sesion[] = [
     semana: 7,
     letra: 'C',
     edicion: 173,
-    nombre: 'El puente del diablo',
+    nombre: 'Relámpago',
     resumen: 'Cuerpo completo · EMOM de 24 minutos, 8 ciclos de 3 minutos',
     bloques: [
       {
@@ -952,7 +957,7 @@ const semana7: Sesion[] = [
     semana: 7,
     letra: 'D',
     edicion: 173,
-    nombre: 'Ismaíl',
+    nombre: 'Proyección espiritual',
     resumen: 'Tren inferior y core · 2 circuitos',
     bloques: [
       {
@@ -992,7 +997,7 @@ const semana8: Sesion[] = [
     semana: 8,
     letra: 'A',
     edicion: 174,
-    nombre: 'El Caballero Negro',
+    nombre: 'Luna y océano',
     resumen: 'Fuerza y movilidad · EMOM de 21 minutos, 7 ciclos de 3 minutos',
     bloques: [
       {
@@ -1030,7 +1035,7 @@ const semana8: Sesion[] = [
     semana: 8,
     letra: 'B',
     edicion: 174,
-    nombre: 'Manos bonitas',
+    nombre: 'Zaofu',
     resumen: 'Cuerpo completo · EMOM de 16 minutos + hombros',
     bloques: [
       {
@@ -1074,7 +1079,7 @@ const semana8: Sesion[] = [
     semana: 8,
     letra: 'C',
     edicion: 174,
-    nombre: 'La demanda',
+    nombre: 'La isla Ember',
     resumen: 'Cuerpo completo · EMOM de 20 minutos, 10 movimientos',
     bloques: [
       {
@@ -1102,7 +1107,7 @@ const semana8: Sesion[] = [
     semana: 8,
     letra: 'D',
     edicion: 174,
-    nombre: 'La mesa redonda',
+    nombre: 'Maestro Tenzin',
     resumen: 'Cuerpo completo · 8 rondas',
     bloques: [
       {
@@ -1131,7 +1136,7 @@ const semana171: Sesion[] = [
     semana: 9,
     letra: 'A',
     edicion: 171,
-    nombre: 'Bocachica',
+    nombre: 'Sangre control',
     resumen: 'Cuerpo completo · Tabata de 4 minutos + complex de 6 a 8 rondas',
     bloques: [
       {
@@ -1170,7 +1175,7 @@ const semana171: Sesion[] = [
     semana: 9,
     letra: 'B',
     edicion: 171,
-    nombre: 'Cubierta de acero',
+    nombre: 'Lava control',
     resumen: 'Cuerpo completo · EMOM de 20 minutos + piernas',
     bloques: [
       {
@@ -1207,7 +1212,7 @@ const semana171: Sesion[] = [
     semana: 9,
     letra: 'C',
     edicion: 171,
-    nombre: 'El asedio',
+    nombre: 'El cometa de Sozin',
     resumen: 'Acondicionamiento · EMOM de 20 minutos, 10 movimientos',
     bloques: [
       {
@@ -1237,7 +1242,7 @@ const semana171: Sesion[] = [
     semana: 9,
     letra: 'D',
     edicion: 171,
-    nombre: 'Batalla de Noviembre',
+    nombre: 'Estado Avatar',
     resumen: 'Prueba de volumen · jerk durante 10 minutos',
     bloques: [
       {
