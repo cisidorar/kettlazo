@@ -36,8 +36,8 @@ function Fila({ m, n, lado, onFicha }: { m: MovimientoResuelto; n?: number; lado
         onClick={onFicha ? () => onFicha(m) : undefined}
       >
         {n ? <span className="tabular w-5 shrink-0 text-center text-base font-bold text-tenue">{n}</span> : null}
-        <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden bg-superficie-alta text-tenue">
-          <EjercicioVisual ejercicioId={m.ejercicio.id} lado={lado ?? m.lado} className="h-12 w-12" />
+        <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden sm:h-24 sm:w-24 bg-superficie-alta text-tenue">
+          <EjercicioVisual ejercicioId={m.ejercicio.id} lado={lado ?? m.lado} className="h-20 w-20 sm:h-24 sm:w-24" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-xl leading-tight font-bold">{m.ejercicio.nombre}</p>
@@ -70,7 +70,40 @@ function Fila({ m, n, lado, onFicha }: { m: MovimientoResuelto; n?: number; lado
   );
 }
 
-export function Serie({ g, onFicha }: { g: Grupo; onFicha?: (m: MovimientoResuelto) => void }) {
+/** Dos series iguales que solo cambian de mano se muestran una vez. */
+function unirPorMano(grupos: Grupo[]): { grupo: Grupo; manos: string } | null {
+  if (grupos.length !== 2) return null;
+  const [a, b] = grupos;
+  // El lado viene en cada línea o, en los tabata, solo en el título del grupo.
+  const porTitulo = (g: Grupo) => (['derecha', 'izquierda'] as const).find((l) => g.titulo === mayus(ETIQUETA_LADO[l]));
+  const [ladoA, ladoB] = [ladoComun(a) ?? porTitulo(a), ladoComun(b) ?? porTitulo(b)];
+  if (!ladoA || !ladoB || ladoA === ladoB || a.lineas.length !== b.lineas.length) return null;
+  const clave = (m: MovimientoResuelto) => `${m.ejercicio.id} ${m.reps} ${m.segundos} ${m.nota}`;
+  if (!a.lineas.every((m, i) => clave(m) === clave(b.lineas[i]))) return null;
+  const manos =
+    porTitulo(a) && porTitulo(b)
+      ? `Primero ${ETIQUETA_LADO[ladoA]}, después ${ETIQUETA_LADO[ladoB]}.`
+      : [a, b]
+          .map((g, i) => {
+            const mano = ETIQUETA_LADO[i ? ladoB : ladoA];
+            return g.titulo ? `${g.titulo}: ${mano}.` : `${mayus(mano)}.`;
+          })
+          .join(' ');
+  return {
+    grupo: { ...a, titulo: '', lineas: a.lineas.map((m) => ({ ...m, lado: undefined })) },
+    manos,
+  };
+}
+
+export function Serie({
+  g,
+  onFicha,
+  enDosColumnas = false,
+}: {
+  g: Grupo;
+  onFicha?: (m: MovimientoResuelto) => void;
+  enDosColumnas?: boolean;
+}) {
   const lado = ladoComun(g);
   const ladoTxt = lado ? mayus(ETIQUETA_LADO[lado]) : '';
   const encabezado = [g.titulo, g.titulo === ladoTxt ? '' : ladoTxt].filter(Boolean).join(' · ');
@@ -80,7 +113,7 @@ export function Serie({ g, onFicha }: { g: Grupo; onFicha?: (m: MovimientoResuel
       {encabezado ? (
         <h4 className="px-1 pb-1 text-lg font-bold text-brasa">{encabezado}</h4>
       ) : null}
-      <ol className="divide-y divide-borde">
+      <ol className={enDosColumnas ? 'grid gap-x-8 lg:grid-cols-2 [&>li]:border-b [&>li]:border-borde' : 'divide-y divide-borde'}>
         {lineas.map((m, i) => (
           <Fila key={i} m={m} lado={lado} n={lineas.length > 1 ? i + 1 : undefined} onFicha={onFicha} />
         ))}
@@ -101,7 +134,9 @@ export default function BloqueVista({
   onFicha?: (m: MovimientoResuelto) => void;
   compacto?: boolean;
 }) {
-  const varias = v.grupos.length > 1 && !compacto;
+  const unido = unirPorMano(v.grupos);
+  const grupos = unido ? [unido.grupo] : v.grupos;
+  const varias = grupos.length > 1 && !compacto;
   const hiper = /hipertrofia/i.test(v.titulo);
   return (
     <article
@@ -125,8 +160,9 @@ export default function BloqueVista({
       </header>
 
       <div className={`mt-4 grid gap-3 ${varias ? 'lg:grid-cols-2' : ''}`}>
-        {v.grupos.map((g, j) => (
-          <Serie key={j} g={g} onFicha={onFicha} />
+        {unido ? <p className="px-1 text-lg font-bold text-brasa">{unido.manos}</p> : null}
+        {grupos.map((g, j) => (
+          <Serie key={j} g={g} onFicha={onFicha} enDosColumnas={grupos.length === 1 && g.lineas.length > 1 && !compacto} />
         ))}
       </div>
 

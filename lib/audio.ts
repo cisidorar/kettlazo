@@ -83,3 +83,58 @@ export function vibrar(patron: number | number[]): void {
     /* algunos navegadores lo bloquean; da igual */
   }
 }
+
+let ultimoGolpe = -1;
+
+/** Entrada a la hipertrofia, "fuaaaa": un barrido que sube con soplido, un golpe grave
+ *  y un acorde que se queda sonando. Dura lo mismo que el estallido rojo (~1,8 s). */
+export function sonarHipertrofia(): void {
+  if (!ctx || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  if (ultimoGolpe >= 0 && t - ultimoGolpe < 0.5) return; // montaje doble en desarrollo
+  ultimoGolpe = t;
+
+  const salida = ctx.createDynamicsCompressor();
+  salida.threshold.setValueAtTime(-20, t);
+  salida.ratio.setValueAtTime(12, t);
+  salida.connect(ctx.destination);
+
+  const envolvente = (inicio: number, ataque: number, fin: number, vol: number) => {
+    const g = ctx!.createGain();
+    g.gain.setValueAtTime(0.0001, t + inicio);
+    g.gain.exponentialRampToValueAtTime(vol, t + inicio + ataque);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + fin);
+    g.connect(salida);
+    return g;
+  };
+  const nota = (tipo: OscillatorType, desde: number, hasta: number, inicio: number, ataque: number, fin: number, vol: number) => {
+    const o = ctx!.createOscillator();
+    o.type = tipo;
+    o.frequency.setValueAtTime(desde, t + inicio);
+    o.frequency.exponentialRampToValueAtTime(hasta, t + Math.min(fin, inicio + 0.45));
+    o.connect(envolvente(inicio, ataque, fin, vol));
+    o.start(t + inicio);
+    o.stop(t + fin + 0.05);
+  };
+
+  // El barrido: dos sierras apenas desafinadas
+  nota('sawtooth', 110, 880, 0, 0.35, 0.55, 0.35);
+  nota('sawtooth', 112, 892, 0, 0.35, 0.55, 0.35);
+  // El golpe grave
+  nota('sine', 160, 45, 0.45, 0.01, 1.1, 1);
+  // El acorde (la mayor)
+  for (const f of [440, 554, 659, 880]) nota('square', f, f, 0.45, 0.02, 1.8, 0.14);
+
+  // El soplido: ruido por un filtro que se abre
+  const ruido = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.9), ctx.sampleRate);
+  const muestras = ruido.getChannelData(0);
+  for (let i = 0; i < muestras.length; i++) muestras[i] = Math.random() * 2 - 1;
+  const fuente = ctx.createBufferSource();
+  fuente.buffer = ruido;
+  const filtro = ctx.createBiquadFilter();
+  filtro.type = 'bandpass';
+  filtro.frequency.setValueAtTime(300, t);
+  filtro.frequency.exponentialRampToValueAtTime(5000, t + 0.5);
+  fuente.connect(filtro).connect(envolvente(0, 0.45, 0.9, 0.5));
+  fuente.start(t);
+}

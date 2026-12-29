@@ -1,9 +1,9 @@
 'use client';
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { compilarSesion, mmss, segundosAutoguiado } from '@/lib/compilador';
-import { audioListo, despertarAudio } from '@/lib/audio';
+import { audioListo, despertarAudio, sonarHipertrofia } from '@/lib/audio';
 import { pantallaCompleta } from '@/lib/escritorio';
 import { useProgreso, type Registro } from '@/lib/progreso';
 import { useRunner } from '@/lib/useRunner';
@@ -16,7 +16,7 @@ import Demo from './Demo';
 import Cadencia from './Cadencia';
 import AnilloElementos from './Elementos';
 import Escena from './Escena';
-import Figura from './Figura';
+import Figura, { type Viendo } from './Figura';
 import Reloj from './Reloj';
 import { demoResuelta } from '@/lib/videos';
 import { elementoDe } from '@/lib/elementos';
@@ -93,6 +93,7 @@ function Entrenamiento({
   // Video de técnica elegido; null = hoja cerrada
   const [tecnica, setTecnica] = useState<number | null>(null);
   const cerrarTecnica = useCallback(() => setTecnica(null), []);
+  const [viendo, setViendo] = useState<Viendo | null>(null);
 
   // Teclado en escritorio: espacio pausa/sigue, flechas cambian de paso.
   const control = useRef(r);
@@ -280,8 +281,52 @@ function Entrenamiento({
   const emomCompleto =
     esTrabajo && cronometrado && paso.duracionSeg === 60 && /^minuto/i.test(paso.contexto) && mostrados.every((m) => m.reps);
 
+  const intenso = /hipertrofia/i.test(paso.etiquetaBloque);
+
+  const aviso = paso.registroVolumen
+    ? 'Anota el peso y las repeticiones al terminar.'
+    : emomCompleto
+      ? 'Al terminar, descansa hasta el próximo minuto.'
+      : '';
+  // Las indicaciones cortas van junto al reloj: así no le quitan alto.
+  const indicacion = [enDescanso ? undefined : paso.nota, aviso].filter(Boolean).join(' ');
+  const alLado = !!unico && !paso.cadencia && indicacion.length <= 90;
+
+  const avisoSonido = sinAudio ? (
+    <p role="status" className="animate-aparecer bg-alerta px-3 py-2 text-lg leading-snug font-bold text-[#12263f]">
+      Presiona cualquier tecla para activar el sonido
+    </p>
+  ) : null;
+
+  const reloj = (
+    <Reloj
+      elemento={elementoDe(sesion)}
+      fraccion={fraccion}
+      descanso={enDescanso}
+      enMarcha={r.estado === 'corriendo'}
+      pausado={pausado}
+    >
+      <span
+        key={porTerminar ? segundos : 'reloj'}
+        className={`cifras leading-[0.85] ${enSegundos ? 'text-[46cqw]' : 'text-[31cqw]'} ${
+          pausado ? 'opacity-50' : porTerminar ? 'animate-latido' : ''
+        }`}
+      >
+        {enSegundos ? Math.max(0, segundos) : mmss(r.restanteSeg)}
+      </span>
+      <span className="mt-[2cqw] text-[8cqw] leading-tight">
+        {pausado ? 'en pausa' : cronometrado ? (enSegundos ? 'segundos' : 'minutos') : 'y avanza sola'}
+      </span>
+    </Reloj>
+  );
+
   return (
-    <main className="entrenando bg-fondo text-tinta lg:grid lg:h-dvh lg:grid-cols-[minmax(35rem,1fr)_1fr]">
+    <main
+      data-intenso={intenso || undefined}
+      className="entrenando bg-fondo text-tinta lg:grid lg:h-dvh lg:grid-cols-[minmax(35rem,1fr)_1fr]"
+    >
+      {/* Se monta al entrar al bloque y no se repite en cada paso */}
+      {intenso ? <Estallido key={paso.bloqueIdx} sonido={sonido} /> : null}
       {/* Ola del color del nuevo paso: confirma "cambió" (o "te escuché") sin mirar el texto */}
       {r.indice > 0 ? (
         <div
@@ -290,15 +335,6 @@ function Entrenamiento({
           className="animate-ola pointer-events-none fixed inset-0 z-[45] opacity-0"
           style={{ background: enDescanso ? 'var(--color-tinta)' : 'var(--color-brasa)' }}
         />
-      ) : null}
-
-      {sinAudio ? (
-        <p
-          role="status"
-          className="aviso aviso--cambio animate-aparecer pointer-events-none max-lg:bottom-28 lg:left-3/4"
-        >
-          Presiona cualquier tecla para activar el sonido
-        </p>
       ) : null}
 
       <div className="flex min-w-0 flex-col gap-5 px-5 pt-[calc(var(--barra-titulo)+1.25rem)] pb-32 lg:h-dvh lg:px-10 lg:pb-7 xl:px-14 bajo:gap-3 bajo:pb-4">
@@ -328,23 +364,26 @@ function Entrenamiento({
           ) : null}
         </header>
 
+        {paso.cadencia ? avisoSonido : null}
+
         <Ahora
           key={r.indice}
           titulo={enDescanso ? 'Descanso' : esPrep ? 'Prepárate' : ''}
           movimientos={mostrados}
           unico={unico}
+          viendo={esPrep ? null : viendo}
           sinCantidad={!!paso.cadencia}
-          nota={enDescanso ? undefined : paso.nota}
-          aviso={
-            paso.registroVolumen
-              ? 'Anota el peso y las repeticiones al terminar.'
-              : emomCompleto
-                ? 'Al terminar, descansa hasta el próximo minuto.'
-                : ''
-          }
+          nota={alLado || enDescanso ? undefined : paso.nota}
+          aviso={alLado ? '' : aviso}
         />
 
-        {paso.cadencia && esTrabajo ? (
+        {esPrep ? (
+          // Al prepararse el reloj va al centro de la escena; acá queda solo lo que se toca.
+          <div className="flex min-h-0 flex-1 flex-col items-start justify-end gap-4">
+            {avisoSonido}
+            <BotonBorde onClick={() => r.extender(15)}>+15 segundos</BotonBorde>
+          </div>
+        ) : paso.cadencia && esTrabajo ? (
           <Cadencia
             cadencia={paso.cadencia}
             duracionSeg={paso.duracionSeg ?? 0}
@@ -358,32 +397,13 @@ function Entrenamiento({
           <div className="flex min-h-0 flex-1 items-center gap-6 lg:min-h-44">
             {/* El reloj crece hasta donde lo dejan el alto libre y la tarjeta de al lado */}
             <div className="grid min-w-0 flex-1 items-center self-stretch [container-type:size] max-lg:h-[60vw]">
-              <div className="w-[min(100cqw,100cqh)]">
-                <Reloj
-                  elemento={elementoDe(sesion)}
-                  fraccion={fraccion}
-                  descanso={enDescanso}
-                  enMarcha={r.estado === 'corriendo'}
-                  pausado={pausado}
-                >
-                  <span
-                    key={porTerminar ? segundos : 'reloj'}
-                    className={`cifras leading-[0.85] ${enSegundos ? 'text-[46cqw]' : 'text-[31cqw]'} ${
-                      pausado ? 'opacity-50' : porTerminar ? 'animate-latido' : ''
-                    }`}
-                  >
-                    {enSegundos ? Math.max(0, segundos) : mmss(r.restanteSeg)}
-                  </span>
-                  <span className="mt-[2cqw] text-[8cqw] leading-tight">
-                    {pausado ? 'en pausa' : cronometrado ? (enSegundos ? 'segundos' : 'minutos') : 'y avanza sola'}
-                  </span>
-                </Reloj>
-              </div>
+              <div className="w-[min(100cqw,100cqh)]">{reloj}</div>
             </div>
 
-            <div className="flex w-40 shrink-0 flex-col gap-4 sm:w-52">
+            <div className="flex w-36 shrink-0 flex-col gap-4 sm:w-44">
               {esTrabajo ? <Sigue paso={proximoTrabajo} onAbrir={() => setVerSesion(true)} /> : null}
               <BotonBorde onClick={() => r.extender(15)}>+15 segundos</BotonBorde>
+              {avisoSonido ?? (alLado && indicacion ? <p className="text-lg leading-snug text-brasa">{indicacion}</p> : null)}
             </div>
           </div>
         )}
@@ -414,12 +434,18 @@ function Entrenamiento({
       <Escena
         elemento={elementoDe(sesion)}
         className="max-lg:mb-24 max-lg:aspect-square lg:h-dvh"
+        centro={esPrep ? <div className="w-[min(72cqw,68cqh)]">{reloj}</div> : null}
       >
-        <Figura
-          key={r.indice}
-          actores={mostrados.map((m) => ({ id: m.ejercicio.id, nombre: m.ejercicio.nombre, lado: m.lado }))}
-          onTecnica={demoIdx >= 0 ? () => setTecnica(demoIdx) : undefined}
-        />
+        {esPrep ? null : (
+          <Figura
+            key={r.indice}
+            actores={mostrados.map((m) => ({ id: m.ejercicio.id, nombre: m.ejercicio.nombre, lado: m.lado, reps: m.reps, segundos: m.segundos }))}
+            contar={esTrabajo && !paso.cadencia}
+            enMarcha={r.estado === 'corriendo'}
+            onTecnica={demoIdx >= 0 ? () => setTecnica(demoIdx) : undefined}
+            onViendo={setViendo}
+          />
+        )}
       </Escena>
 
       <Hoja abierta={tecnica !== null && demoIdx >= 0} onCerrar={cerrarTecnica} titulo="Técnica" ancho="max-w-2xl">
@@ -465,6 +491,22 @@ function Entrenamiento({
         </div>
       </Hoja>
     </main>
+  );
+}
+
+/** La entrada a la hipertrofia: se ve y suena una vez, al montarse. */
+function Estallido({ sonido }: { sonido: boolean }) {
+  const sonar = useEffectEvent(() => {
+    if (sonido) sonarHipertrofia();
+  });
+  useEffect(() => sonar(), []);
+  return (
+    <div aria-hidden className="estallido pointer-events-none fixed inset-0 z-[46] flex items-center bg-[#d9230f] text-[#fff4ec]">
+      <div className="flex w-full flex-col items-center gap-4 lg:w-1/2">
+        <Llama className="h-40 w-40" />
+        <p className="lejos text-[min(13vw,8rem)] leading-none lg:text-[min(7vw,8rem)]">¡Hipertrofia!</p>
+      </div>
+    </div>
   );
 }
 
@@ -523,6 +565,7 @@ const Ahora = memo(function Ahora({
   titulo,
   movimientos,
   unico,
+  viendo,
   sinCantidad,
   nota,
   aviso,
@@ -530,6 +573,8 @@ const Ahora = memo(function Ahora({
   titulo: string;
   movimientos: MovimientoResuelto[];
   unico: MovimientoResuelto | null;
+  /** En una lista, se marca el ejercicio que muestra el video. */
+  viendo: Viendo | null;
   /** La cuenta guiada ya dice en qué repetición vas. */
   sinCantidad: boolean;
   nota?: string;
@@ -541,21 +586,31 @@ const Ahora = memo(function Ahora({
     const lado = unico.lado && unico.lado !== 'ambos' ? ETIQUETA_LADO[unico.lado] : '';
     const letras = Math.max(...unico.ejercicio.nombre.split(' ').map((p) => p.length));
     return (
-      <section className="animate-entrar @container shrink-0">
-        <h1
-          className="lejos leading-[0.95] text-balance"
-          style={{ fontSize: `clamp(2.5rem, min(${(100 / (letras * 0.62)).toFixed(1)}cqw, 14cqw, 10dvh), 5.5rem)` }}
-        >
-          {unico.ejercicio.nombre}
-        </h1>
-        {sinCantidad ? null : principal ? (
-          <p className="mt-2 flex flex-wrap items-baseline gap-x-4 bajo:mt-1">
-            <span className={esNumero ? 'cifras text-[min(15dvh,8.5rem)] leading-[0.9]' : 'text-4xl font-bold'}>{principal}</span>
-            <span className="text-4xl bajo:text-3xl">{[unidad, lado].filter(Boolean).join(', ')}</span>
-            {detalle ? <span className="text-2xl text-tenue">{detalle}</span> : null}
-          </p>
-        ) : lado ? (
-          <p className="mt-2 text-4xl">{mayus(lado)}</p>
+      <section className="animate-entrar shrink-0">
+        {/* Nombre a la izquierda y cuánto a la derecha: en una sola franja, así el reloj tiene más alto */}
+        <div className="flex items-center justify-between gap-6">
+          <div className="@container min-w-0 flex-1">
+            <h1
+              className="lejos leading-[0.95] text-balance"
+              style={{ fontSize: `clamp(2.5rem, min(${(100 / (letras * 0.62)).toFixed(1)}cqw, 20cqw, 11dvh), 6rem)` }}
+            >
+              {unico.ejercicio.nombre}
+            </h1>
+          </div>
+          {!sinCantidad && (principal || lado) ? (
+            <p className="max-w-[45%] shrink-0 text-right leading-tight">
+              {principal ? (
+                <span className={`block ${esNumero ? 'cifras text-[min(13dvh,7.5rem)] leading-[0.9]' : 'text-4xl font-bold'}`}>
+                  {principal}
+                </span>
+              ) : null}
+              <span className="block text-3xl bajo:text-2xl">{principal ? [unidad, lado].filter(Boolean).join(', ') : mayus(lado)}</span>
+              {detalle ? <span className="block text-xl text-tenue">{detalle}</span> : null}
+            </p>
+          ) : null}
+        </div>
+        {!unico.lado && viendo?.lado && viendo.lado !== 'ambos' ? (
+          <p className="mt-1 text-2xl font-bold text-brasa">Ahora: {ETIQUETA_LADO[viendo.lado]}</p>
         ) : null}
         {unico.nota ? <p className="mt-2 text-2xl leading-snug bajo:text-xl">{unico.nota}</p> : null}
         {extra ? <p className="mt-2 text-2xl leading-snug text-brasa bajo:text-xl">{extra}</p> : null}
@@ -564,6 +619,13 @@ const Ahora = memo(function Ahora({
   }
 
   const n = movimientos.length;
+  // El primero que coincide con el video: si el ejercicio se repite en la lista, se marca uno solo.
+  const enVideo =
+    n > 1 && viendo
+      ? movimientos.findIndex((m) => m.ejercicio.id === viendo.id && (!m.lado || !viendo.lado || m.lado === viendo.lado))
+      : -1;
+  const chica = n <= 4 ? 'text-2xl bajo:text-xl' : 'text-xl bajo:text-lg';
+  const grande = n <= 4 ? 'text-5xl bajo:text-4xl' : 'text-4xl bajo:text-3xl';
   const talla = n <= 2 ? 'text-4xl bajo:text-3xl' : n <= 4 ? 'text-3xl bajo:text-2xl' : 'text-2xl bajo:text-xl';
   return (
     <section className="animate-entrar min-h-0 lg:overflow-y-auto lg:[scrollbar-width:thin]">
@@ -575,17 +637,25 @@ const Ahora = memo(function Ahora({
             {g.items.map(({ m, i }) => {
               const { principal, unidad, detalle, esNumero } = leerCantidad(m);
               const lado = !g.titulo && m.lado && m.lado !== 'ambos' ? ETIQUETA_LADO[m.lado] : '';
+              const este = i === enVideo;
+              const tam = enVideo < 0 ? talla : este ? grande : chica;
               return (
-                <li key={i} className={`flex items-baseline justify-between gap-4 border-b border-borde ${n <= 4 ? 'py-2' : 'py-1'}`}>
+                <li
+                  key={i}
+                  aria-current={este ? 'true' : undefined}
+                  className={`-mx-3 flex items-baseline justify-between gap-4 border-b border-borde px-3 transition-colors duration-200 ${n <= 4 ? 'py-2' : 'py-1'} ${este ? 'bg-seleccion' : enVideo >= 0 ? 'text-tenue' : ''}`}
+                >
                   <span className="min-w-0">
-                    <span className={`lejos leading-tight ${talla}`}>{m.ejercicio.nombre}</span>
+                    <span className={`lejos leading-tight ${tam}`}>{m.ejercicio.nombre}</span>
                     {lado || m.nota ? (
                       <span className="block text-xl leading-snug text-tenue">{[lado, m.nota].filter(Boolean).join('. ')}</span>
                     ) : null}
                   </span>
-                  <span className={`max-w-[50%] shrink-0 text-right leading-tight ${talla}`}>
-                    <b className={esNumero ? 'cifras' : 'text-2xl font-bold'}>{principal}</b>
-                    {unidad ? <span className="text-xl"> {unidad}</span> : null}
+                  <span className={`max-w-[50%] shrink-0 text-right leading-tight ${tam}`}>
+                    <b className={esNumero ? 'cifras' : 'text-2xl font-bold'}>
+                      {este && viendo?.de ? `${viendo.rep} de ${viendo.de}` : principal}
+                    </b>
+                    {unidad && !(este && viendo?.de) ? <span className="text-xl"> {unidad}</span> : null}
                     {detalle && n <= 4 ? <span className="block text-base text-tenue">{detalle}</span> : null}
                   </span>
                 </li>

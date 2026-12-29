@@ -17,11 +17,14 @@ function Rasgado() {
 export default function Escena({
   elemento,
   children,
+  centro,
   className = '',
 }: {
   elemento: Elemento;
   /** Lo que va sobre el piso: ver Figura. */
   children?: ReactNode;
+  /** Centrado en el panel, fuera del lienzo recortado. */
+  centro?: ReactNode;
   className?: string;
 }) {
   return (
@@ -31,6 +34,7 @@ export default function Escena({
         <img key={elemento} src={`/escenas/${elemento}.webp`} alt="" className="absolute inset-0 h-full w-full" fetchPriority="high" />
         {children}
       </div>
+      {centro ? <div className="absolute inset-0 grid place-items-center">{centro}</div> : null}
       <Rasgado />
     </div>
   );

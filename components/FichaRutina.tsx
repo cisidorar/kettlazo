@@ -59,8 +59,8 @@ export default function FichaRutina({
   return (
     <Hoja abierta onCerrar={onCerrar} titulo={titulo} elemento={elementoDe(sesion)} ancho="max-w-[min(88rem,96vw)]">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-10">
-        <div className="lg:flex lg:flex-col lg:justify-center">
-          <div className="lg:sticky lg:top-8">
+        <div>
+          <div className="lg:sticky lg:top-0">
           <div className="flex items-center justify-between gap-3">
             <p className="text-lg text-tenue">
               Semana {sesion.semana} · Rutina {sesion.letra}

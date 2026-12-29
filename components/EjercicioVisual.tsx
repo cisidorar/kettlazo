@@ -5,10 +5,12 @@ import Pictograma from './Pictograma';
 import ImagenAnimada from './ImagenAnimada';
 import { poseDe } from '@/lib/poses';
 import type { Lado } from '@/lib/tipos';
+import { figuraDe } from '@/lib/figuras';
+import { esQuieta } from '@/lib/repeticiones';
 import { tieneVideo, fuentesVideo } from '@/lib/videos';
 import { tieneImagen, fuentesImagen, esVaiven } from '@/lib/imagenes';
 
-/** Miniatura del movimiento: el video real si existe; si no, una imagen (o
+/** Miniatura del movimiento: el render de la escena si existe; si no, el video real; si no, una imagen (o
  *  varias alternadas, ver ImagenAnimada) si existe; si no, el pictograma SVG
  *  de siempre. Así se puede ir agregando video o imagen ejercicio por
  *  ejercicio sin romper nada. */
@@ -22,6 +24,16 @@ export default function EjercicioVisual({
   lado?: Lado;
   className?: string;
 }) {
+  // Solo se usa en ventanas que se abren en el cliente, así que el formato se puede elegir al pintar.
+  const figura = figuraDe(ejercicioId, lado);
+  if (figura && esQuieta(figura)) {
+    // eslint-disable-next-line @next/next/no-img-element -- export estático
+    return <img src={figura} alt="" className={`${className} object-contain`} />;
+  }
+  if (figura) {
+    return <video key={figura} src={figura} className={`${className} object-contain`} autoPlay loop muted playsInline />;
+  }
+
   if (tieneVideo(ejercicioId)) {
     const { webm, mp4 } = fuentesVideo(ejercicioId, lado);
     return (

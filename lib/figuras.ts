@@ -6,7 +6,35 @@ import type { Lado } from './tipos';
  * El nombre es el id del ejercicio, o `<id>-derecha` / `<id>-izquierda` si cambia según la mano.
  * Mientras un ejercicio no esté en la lista, la escena muestra el aviso "Aquí va tu render".
  */
-const RENDERS = new Set<string>([]);
+const RENDERS = new Set<string>([
+  'clean-derecha',
+  'clean-izquierda',
+  'curl-biceps',
+  'empuje-derecha',
+  'empuje-izquierda',
+  'empuje-mesero-derecha',
+  'empuje-mesero-izquierda',
+  'flexion',
+  'flexion-hindu',
+  'jalon-alto-derecha',
+  'jalon-alto-izquierda',
+  'remo-derecha',
+  'remo-izquierda',
+  'sentadilla',
+  'sentadilla-mesero-derecha',
+  'sentadilla-mesero-izquierda',
+  'sentadilla-pausa',
+  'swing',
+  'swing-derecha',
+  'swing-izquierda',
+  'toque-hombro',
+]);
+
+/** Ejercicios que usan el video de otro. */
+const MISMO_VIDEO: Record<string, string> = { 'push-press': 'empuje-mesero' };
+
+/** Mantenciones: una imagen quieta (en /public/figuras) en vez de video. */
+const QUIETAS: Record<string, string> = { 'iso-curl': 'iso-curl', 'iso-curl-medio': 'iso-curl' };
 
 /** Safari y la app de Mac no leen la transparencia del .webm: necesitan HEVC en .mov. */
 function esWebKit(): boolean {
@@ -15,6 +43,11 @@ function esWebKit(): boolean {
 }
 
 export function figuraDe(ejercicioId: string, lado?: Lado): string | null {
-  const nombre = [`${ejercicioId}-${lado}`, ejercicioId].find((n) => RENDERS.has(n));
+  if (QUIETAS[ejercicioId]) return `/figuras/${QUIETAS[ejercicioId]}.png`;
+  const id = MISMO_VIDEO[ejercicioId] ?? ejercicioId;
+  const opciones = [`${id}-${lado}`, id];
+  // Sin mano indicada y con un video por lado: se muestra la derecha.
+  if (lado !== 'izquierda') opciones.push(`${id}-derecha`);
+  const nombre = opciones.find((n) => RENDERS.has(n));
   return nombre ? `/figuras/${nombre}.${esWebKit() ? 'mov' : 'webm'}` : null;
 }

@@ -83,6 +83,7 @@ En monitores grandes el temporizador completo crece 19 %.
 ## Layout
 
 - **Portada:** qué toca, qué peso, Empezar, lo que harás, la semana. Empezar se ve sin desplazarse desde 1366 × 700.
+- **Prepárate:** sin figura; el reloj va grande al centro de la escena.
 - **Temporizador:** dónde vas, qué haces, cuánto, el reloj, qué sigue, tres botones. Nada cambia de lugar entre trabajo y descanso.
 - En pantallas bajas (variante `bajo`) se reducen márgenes, no el contenido.
 - En el celular la escena va al final.
@@ -99,7 +100,7 @@ Papel recortado: esquinas rectas. Solo el reloj, la marca y las piezas redondas 
 ## Components
 
 - **Escena** (`Escena.tsx`): el lugar de cada elemento.
-- **Figura** (`Figura.tsx`): el render sobre el piso, con la sombra que dibuja la app. Si hay varios ejercicios se turnan. Sin render, muestra un aviso y el acceso a "Ver técnica".
+- **Figura** (`Figura.tsx`): el render sobre el piso, con la sombra que dibuja la app. Si hay varios ejercicios se turnan. Mientras entrenas, cada video se repite las veces que pide el paso (por lado: una mano y luego la otra), vuelve a empezar la lista hasta que acaba el tiempo y se detiene en pausa; en la preparación y el descanso corre sin contar. Las mantenciones isométricas usan una imagen quieta y cuentan segundos. Sobre la escena no va texto: en la lista del panel, el ejercicio que muestra el video va en grande y los demás en chico. Sin render, muestra un aviso y el acceso a "Ver técnica".
 - **Reloj** (`Reloj.tsx`): un círculo lleno del elemento que se vacía con el tiempo.
 - **Avance:** una barra por paso, agrupadas por vuelta.
 - **Semana** (`CicloSemana.tsx`): las cuatro rutinas; la de hoy va llena con el acento.
@@ -138,6 +139,10 @@ Cuadrados, de 1254 px o más, en `public/escenas/<elemento>.webp`. El tercio cen
 | Mano | si es a una mano, un video por lado |
 
 La app usa dos archivos por render, `.webm` (VP9) y `.mov` (HEVC para Safari y la app de Mac), en `public/figuras`. Se activan agregando su nombre en `lib/figuras.ts`.
+
+### Hipertrofia
+
+Es el único momento que rompe la paleta del elemento: `data-intenso` en el temporizador pinta todo de rojo y tiñe el fondo de la escena (la figura no). Al entrar al bloque hay un estallido rojo de 1,8 s con la llama, una sola vez, y suena un "fuaaaa" sintetizado (respeta "Sonido: no").
 
 ## Botones
 
@@ -179,8 +184,9 @@ Tamaños: `btn--chico` (48 px), normal (60 px), `btn--grande` (88 px). Cada uno 
 
 ## Pendiente
 
-- Renders con fondo transparente: no hay ninguno todavía.
+- Renders: hay 21 en `public/figuras`; el resto de los ejercicios muestra el aviso.
+- `empuje-mesero`: la kettlebell queda al lado contrario que en los otros videos `-derecha`; confirmar la mano.
 - `jalon-alto`: revisar la técnica; el codo casi no se dobla y parece elevación lateral.
 - `remo`: la cámara está más cerca que en los demás.
 - `sentadilla-rack`: el video trae texto y un símbolo de prohibido del original.
-- Transparencia del `.mov` en la app de Mac: sin probar.
+- Transparencia del `.mov`: verificada el archivo; sin probar en Safari ni en la app de Mac.

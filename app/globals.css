@@ -84,6 +84,38 @@
   --color-lleno: #6a6fa6;
 }
 
+/* Hipertrofia: toda la pantalla se pone roja, sea cual sea el elemento del día */
+[data-intenso] {
+  --color-fondo: #520b0d;
+  --color-hondo: #2e0506;
+  --color-superficie: #7a1417;
+  --color-superficie-alta: #7a1417;
+  --color-seleccion: #b0201c;
+  --color-presionado: #2e0506;
+  --color-linea: #ff9a85;
+  --color-borde: rgb(255 154 133 / 0.45);
+  --color-tenue: #ffcfc4;
+  --color-brasa: #ffc2a8;
+  --color-brasa-suave: #ffc2a8;
+  --color-lleno: #e0301e;
+  --color-salida: #ffd0c2;
+  --color-salida-texto: #ffd0c2;
+}
+/* Solo el fondo se tiñe; la figura conserva sus colores */
+[data-intenso] .escena-lienzo { background: #e0261a; }
+[data-intenso] .escena img:not(.figura) { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+
+/* El golpe de entrada: el rojo estalla desde el reloj y se abre paso */
+@keyframes estallido {
+  0% { clip-path: circle(0% at 25% 65%); opacity: 1; }
+  28% { clip-path: circle(150% at 25% 65%); opacity: 1; }
+  78% { clip-path: circle(150% at 25% 65%); opacity: 1; }
+  100% { clip-path: circle(150% at 25% 65%); opacity: 0; }
+}
+@keyframes golpe { from { transform: scale(0.6); opacity: 0; } }
+.estallido { animation: estallido 1.8s var(--ease-salida) forwards; }
+.estallido > * { animation: golpe 0.45s 0.15s var(--ease-salida) backwards; }
+
 /* Pop up: papel lino con borde rasgado arriba. Invierte los colores, así todo lo de adentro se adapta.
    Va después de las paletas para ganarles cuando la hoja además cambia de elemento. */
 .popup {
@@ -366,6 +398,7 @@ kbd {
   .animate-ola { animation: ola 0.7s ease forwards !important; }
   .animate-aparecer, .animate-subir, .animate-arco, .animate-entrar, .en-cascada > *, .escena img { animation: aparecer 0.2s ease backwards !important; }
   .velo--saliendo { animation: desvanecer 0.15s ease forwards !important; }
+  .estallido { animation: desvanecer 0.4s 1.2s ease forwards !important; }
 }
 
 /* Llama animada (estilo racha): parpadeo suave, sin degradados. */
